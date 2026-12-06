@@ -110,11 +110,57 @@ def test_select_courses_renders_table_and_returns_selection(monkeypatch, capsys)
         plan="Pro",
         categories=[SimpleNamespace(name="Programming")],
     )
-    monkeypatch.setattr("builtins.input", lambda _: "1")
+    inputs = iter(["", "1"])
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
     selected_courses = helpers_module.select_courses([course])
     output = capsys.readouterr().out
 
     assert selected_courses == [course]
-    assert "Available KodeKloud courses" in output
+    assert "KodeKloud courses (1 of 1)" in output
     assert "Modern Python" in output
+
+
+def test_select_courses_filters_before_numbering(monkeypatch, capsys):
+    aws_pro = SimpleNamespace(
+        title="AWS Security",
+        plan="Pro",
+        categories=[SimpleNamespace(name="AWS")],
+    )
+    kubernetes_pro = SimpleNamespace(
+        title="Kubernetes Security",
+        plan="Pro",
+        categories=[SimpleNamespace(name="Kubernetes")],
+    )
+    kubernetes_free = SimpleNamespace(
+        title="Kubernetes Basics",
+        plan="Free",
+        categories=[SimpleNamespace(name="Kubernetes")],
+    )
+    inputs = iter(["category:kubernetes plan:pro", "1"])
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    selected_courses = helpers_module.select_courses(
+        [aws_pro, kubernetes_pro, kubernetes_free]
+    )
+    output = capsys.readouterr().out
+
+    assert selected_courses == [kubernetes_pro]
+    assert "KodeKloud courses (1 of 3)" in output
+    assert "Kubernetes Security" in output
+    assert "AWS Security" not in output
+    assert "Kubernetes Basics" not in output
+
+
+def test_select_courses_defaults_to_alphabetical_order(monkeypatch):
+    pro_course = SimpleNamespace(title="Zen", plan="Pro", categories=[])
+    beta_course = SimpleNamespace(title="Beta", plan="Free", categories=[])
+    alpha_course = SimpleNamespace(title="Alpha", plan="Standard", categories=[])
+    inputs = iter(["", "1"])
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    selected_courses = helpers_module.select_courses(
+        [pro_course, beta_course, alpha_course]
+    )
+
+    assert selected_courses == [alpha_course]

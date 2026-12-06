@@ -49,15 +49,52 @@ def parse_input(input_str: str) -> List[int]:
 
 def select_courses(courses: List[Course]) -> List[Course]:
     """
-    Display a table of courses and ask the user to select one or
-    multiple courses by entering its number.
+    Search, display alphabetically, and select one or more courses.
 
     :param courses: A list of Course objects to choose from
     :return: The selected list of Course object
     """
+    if not courses:
+        print("No courses are available.")
+        return []
+
+    filter_query = input(
+        "Search/filter by course, category, or plan "
+        "(e.g. kubernetes, category:aws, plan:pro; Enter for all): "
+    ).strip()
+    search_terms = filter_query.casefold().split()
+
+    def matches(course: Course) -> bool:
+        title = course.title.casefold()
+        plan = course.plan.casefold()
+        categories = [category.name.casefold() for category in course.categories]
+        for term in search_terms:
+            if term.startswith("category:"):
+                value = term[len("category:") :]
+                if not value or not any(value in category for category in categories):
+                    return False
+            elif term.startswith("plan:"):
+                value = term[len("plan:") :]
+                if not value or value not in plan:
+                    return False
+            elif (
+                term not in title
+                and term not in plan
+                and not any(term in category for category in categories)
+            ):
+                return False
+        return True
+
+    matching_courses = [course for course in courses if matches(course)]
+    if not matching_courses:
+        print(f"No courses matched {filter_query!r}.")
+        return []
+
+    matching_courses.sort(key=lambda course: course.title.casefold())
+
     table = Table(
-        title="Available KodeKloud courses",
-        caption="Select by number or ranges (e.g. 1, 6-9, 10-11)",
+        title=f"KodeKloud courses ({len(matching_courses)} of {len(courses)})",
+        caption="Sorted by name. Select by number or ranges (e.g. 1, 6-9, 10-11)",
         box=box.ROUNDED,
         border_style="bright_blue",
         header_style="bold bright_white",
@@ -72,7 +109,7 @@ def select_courses(courses: List[Course]) -> List[Course]:
     table.add_column("Plan", no_wrap=True)
     table.add_column("Categories", ratio=2, overflow="fold", style="dim")
 
-    for i, course in enumerate(courses):
+    for i, course in enumerate(matching_courses):
         plan_style = {
             "Free": "green",
             "Standard": "cyan",
@@ -92,7 +129,7 @@ def select_courses(courses: List[Course]) -> List[Course]:
         input("Select course numbers or ranges (e.g. 1, 6-9, 10-11): ")
     )
     for selected_course in selected_courses:
-        user_selected_courses.append(courses[int(selected_course) - 1])
+        user_selected_courses.append(matching_courses[int(selected_course) - 1])
 
     return user_selected_courses
 

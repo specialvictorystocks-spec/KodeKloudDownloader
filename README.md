@@ -117,17 +117,17 @@ You have two options to authenticate:
 ### Option 1: Browser-based (recommended)
 
 ```console
-kodekloud dl --browser -o . "https://kodekloud.com/courses/..."
+kodekloud dl --browser -o .
 ```
 
-Connects to Chrome and reuses the authorization from the signed-in KodeKloud app.
-Requires `pip install "kodekloud-downloader[browser]"`.
+Lists available courses and connects to Chrome to reuse authorization from the
+signed-in KodeKloud app. Requires `pip install "kodekloud-downloader[browser]"`.
 
-### Option 2: Cookie file
+### Option 2: Cookie file (legacy)
 
-Use [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc/related)
-or a similar extension to export cookies after signing in at kodekloud.com.
-See [Authentication](#authentication-1) section below for detailed steps.
+Cookie-file authentication is retained for older sessions, but browser-based
+authentication is recommended for the current KodeKloud app. See the
+[authentication details](#authentication-1) below.
 
 ![](/static/cookie-demo.png)
 
@@ -254,8 +254,9 @@ Options:
                                   Quality of the video to be downloaded.
   -o, --output-dir TEXT           Output directory where downloaded files will
                                   be store.
-  -c, --cookie TEXT               Cookie file exported from browser.
-  --browser                       Extract session token from running Chrome
+  -c, --cookie TEXT               Cookie file exported from browser. Not needed
+                                  with --browser.
+  --browser                       Use authorization from signed-in Chrome
                                   (requires playwright).
   -mdc, --max-duplicate-count INTEGER
                                   If same video is downloaded this many times,
@@ -265,121 +266,34 @@ Options:
 
 Here is an example:
 
-### 🔍 Download entire course from list of available course in current folder
+### 🔍 Browse and download courses
 
-```css
-kodekloud dl -o . -c /path/to/cookie.txt
-+-----+--------------------------------------------------------------------------------------+----------+------------------------------------------------------------------------------------------+
-| No. | Name                                                                                 | Type     | Categories                                                                               |
-+-----+--------------------------------------------------------------------------------------+----------+------------------------------------------------------------------------------------------+
-| 1   | Kubernetes Administration: Package Management with Glasskube                         | Standard | Kubernetes                                                                               |
-| 2   | Linux System Administration for Beginners                                            | Standard |                                                                                          |
-| 3   | GKE - Google Kubernetes Engine                                                       | Standard | Cloud, Containers, DevOps, Kubernetes, Container Orchestration, GCP                      |
-| 4   | DevOps Interview Preparation Course                                                  | Standard | DevOps                                                                                   |
-| 5   | Kustomize                                                                            | Standard | DevOps, Kubernetes                                                                       |
-| 6   | AWS Lambda                                                                           | Pro      | AWS, Cloud                                                                               |
-| 7   | AWS Solutions Architect Associate Certification                                      | Pro      | AWS, Certification, Cloud                                                                |
-| 8   | Amazon Elastic Compute Cloud (EC2)                                                   | Pro      | AWS, Cloud, DevOps, Infrastructure as Code (IaC)                                         |
-| 9   | Learn By Doing: HashiCorp Nomad                                                      | Standard | HashiCorp                                                                                |
-| 10  | GIT for Beginners                                                                    | Standard | DevOps, Programming                                                                      |
-| 11  | Spacelift: Elevate Your Infrastructure Deployment                                    | Standard | DevOps, Infrastructure as Code (IaC)                                                     |
-| 12  | Introduction to Sealed Secrets in Kubernetes                                         | Standard | Kubernetes                                                                               |
-| 13  | Learn by Doing - Prompt Engineering 101                                              | Free     |                                                                                          |
-| 14  | Prometheus Certified Associate (PCA)                                                 | Standard | Certification, DevOps, Kubernetes, Monitoring                                            |
-| 15  | Learning Linux Basics Course & Labs                                                  | Standard | Linux, DevOps                                                                            |
-| 16  | Helm for Beginners                                                                   | Standard | DevOps, Kubernetes, Container Orchestration, Containers                                  |
-| 17  | Exploring WebAssembly (WASM)                                                         | Standard | DevOps, Cloud                                                                            |
-| 18  | Docker Certified Associate Exam Course                                               | Standard | Certification, Containers, DevOps                                                        |
-| 19  | HashiCorp Packer                                                                     | Standard | DevOps, HashiCorp                                                                        |
-| 20  | Learn By Doing: AWS Workshop with Terraform                                          | Standard | AWS, Infrastructure as Code (IaC)                                                        |
-| 21  | Kubernetes and Cloud-Native Associate (KCNA)                                         | Standard | Certification, Containers, Kubernetes, Container Orchestration                           |
-| 22  | DP-900: Microsoft Azure Data Fundamentals                                            | Standard | Certification, Cloud                                                                     |
-| 23  | Learn Ansible Basics - Beginners Course                                              | Standard | Automation, DevOps, Infrastructure as Code (IaC)                                         |
-| 24  | Ultimate Certified Kubernetes Administrator (CKA) Mock Exam Series                   | Standard | Challenges, Containers, Kubernetes                                                       |
-| 25  | 12 Factor App                                                                        | Standard |                                                                                          |
-| 26  | Docker - SWARM | SERVICES | STACKS - Hands-on                                        | Standard | Containers, DevOps                                                                       |
-| 27  | Fundamentals of DevOps                                                               | Standard | DevOps                                                                                   |
-| 28  | Kubernetes Networking Deep Dive                                                      | Standard | Kubernetes                                                                               |
-| 29  | Terraform Basics Training Course                                                     | Standard | Automation, DevOps, Infrastructure as Code (IaC)                                         |
-| 30  | CKA Certification Course - Certified Kubernetes Administrator                        | Standard | Containers, Certification, Container Orchestration, DevOps, Kubernetes                   |
-| 31  | Chaos Engineering                                                                    | Standard | AWS                                                                                      |
-| 32  | Mastering Generative AI with OpenAI                                                  | Standard | Programming                                                                              |
-| 33  | Kubernetes Challenges                                                                | Free     | Containers, DevOps, Kubernetes                                                           |
-| 34  | HashiCorp Certified: Vault Associate Certification                                   | Standard | Certification, DevOps, HashiCorp                                                         |
-| 35  | OpenTofu: A Beginners Guide to a Terraform Fork Including Migration From Terraform   | Standard | DevOps, Infrastructure as Code (IaC)                                                     |
-| 36  | Ultimate Certified Kubernetes Application Developer (CKAD) Mock Exam Series          | Standard | Challenges, Containers, Kubernetes                                                       |
-| 37  | Learn By Doing: Deploying and Managing the EFK Stack on Kubernetes                   | Standard | DevOps, Kubernetes                                                                       |
-| 38  | Grafana Loki                                                                         | Standard | DevOps, Kubernetes, Monitoring                                                           |
-| 39  | Linode : Kubernetes Engine                                                           | Free     | Containers, Kubernetes                                                                   |
-| 40  | Microsoft Azure Security Technologies (AZ-500)                                       | Standard | Certification, Cloud, Security                                                           |
-| 41  | Learn-By-Doing Kubernetes Network Policies                                           | Standard | Challenges, Containers, Kubernetes, Container Orchestration                              |
-| 42  | Kubernetes for the Absolute Beginners - Hands-on Tutorial                            | Standard | Containers, DevOps, Kubernetes, Container Orchestration                                  |
-| 43  | HashiCorp : Terraform Cloud                                                          | Standard | Cloud, DevOps, HashiCorp                                                                 |
-| 44  | AWS RDS                                                                              | Pro      | AWS, Cloud                                                                               |
-| 45  | AWS Networking Fundamentals                                                          | Pro      | AWS                                                                                      |
-| 46  | Istio Service Mesh                                                                   | Standard | DevOps, Kubernetes                                                                       |
-| 47  | Learn By Doing: Kubernetes Policies with Kyverno                                     | Standard | DevOps, Kubernetes                                                                       |
-| 48  | Docker Training Course for the Absolute Beginner                                     | Free     | DevOps, Containers                                                                       |
-| 49  | GitLab CI/CD: Architecting, Deploying, and Optimizing Pipelines                      | Standard | CI/CD                                                                                    |
-| 50  | AWS Cloud Practitioner (CLF-C02)                                                     | Standard | AWS, Cloud, DevOps                                                                       |
-| 51  | GitHub Actions                                                                       | Standard | Automation                                                                               |
-| 52  | OpenShift 3 for the Absolute Beginners                                               | Standard | Container Orchestration, Containers, DevOps                                              |
-| 53  | Linux Foundation Certified System Administrator (LFCS)                               | Standard | DevOps, Linux, Certification                                                             |
-| 54  | DevOps Pre-Requisite Course                                                          | Standard | DevOps                                                                                   |
-| 55  | Linux Challenges                                                                     | Free     | DevOps, Linux                                                                            |
-| 56  | GitOps with FluxCD                                                                   | Standard | CI/CD, DevOps, Kubernetes                                                                |
-| 57  | Amazon Simple Storage Service (Amazon S3)                                            | Pro      | AWS, Cloud                                                                               |
-| 58  | Postman Essentials                                                                   | Standard | DevOps                                                                                   |
-| 59  | GCP DevOps Project                                                                   | Standard | Cloud, GCP                                                                               |
-| 60  | Lens - Kubernetes IDE                                                                | Free     | Kubernetes                                                                               |
-| 61  | Python Basics                                                                        | Standard | Certification, DevOps, Programming, Python                                               |
-| 62  | [Updated] AZ-104: Microsoft Azure Administrator                                      | Standard | Certification, DevOps, Cloud                                                             |
-| 63  | Hands-On AWS Project: Deploy Your First Crypto App                                   | Pro      | AWS                                                                                      |
-| 64  | Shell Scripts for Beginners                                                          | Standard | Challenges, DevOps                                                                       |
-| 65  | CKS - Challenges                                                                     | Free     | Challenges, Containers, Container Orchestration, DevOps                                  |
-| 66  | DevSecOps - Kubernetes DevOps & Security                                             | Standard | DevOps, DevSecOps, Kubernetes                                                            |
-| 67  | OpenShift 4                                                                          | Standard | Container Orchestration, DevOps, Red Hat                                                 |
-| 68  | AWS - IAM                                                                            | Pro      | AWS, Cloud                                                                               |
-| 69  | HashiCorp Certified: Consul Associate Certification                                  | Standard | Certification, DevOps, HashiCorp                                                         |
-| 70  | Jinja2 Basics (Mini Course)                                                          | Free     | DevOps                                                                                   |
-| 71  | Open Source for Beginners                                                            | Standard |                                                                                          |
-| 72  | GitOps with ArgoCD                                                                   | Standard | DevOps, Kubernetes, CI/CD                                                                |
-| 73  | EFK Stack: Enterprise-Grade Logging and Monitoring                                   | Standard | Certification                                                                            |
-| 74  | AWS CloudWatch                                                                       | Pro      | AWS, Cloud, Monitoring                                                                   |
-| 75  | Linux Professional Institute LPIC-1 Exam 101                                         | Standard | Certification, Linux                                                                     |
-| 76  | Terraform Associate Certification: HashiCorp Certified                               | Standard | Certification, Container Orchestration, Containers, DevOps, Infrastructure as Code (IaC) |
-| 77  | GCP Cloud Digital Leader Certification                                               | Standard | Certification, Cloud, GCP                                                                |
-| 78  | AZ900: Microsoft Azure Fundamentals                                                  | Standard | Certification, Cloud                                                                     |
-| 79  | Learn By Doing - MariaDB                                                             | Standard |                                                                                          |
-| 80  | Amazon Elastic Container Service (AWS ECS)                                           | Free     | AWS, Cloud, DevOps                                                                       |
-| 81  | Golang                                                                               | Standard | DevOps, Programming                                                                      |
-| 82  | AWS EKS                                                                              | Pro      | AWS, Cloud                                                                               |
-| 83  | GitHub Actions Certification                                                         | Standard | Automation                                                                               |
-| 84  | Enhancing Soft Skills for DevOps Engineers: Essential Non-Technical Skills to Thrive | Standard | DevOps                                                                                   |
-| 85  | JSON Path Test - Free Course                                                         | Free     | DevOps                                                                                   |
-| 86  | Terragrunt for Beginners                                                             | Standard | DevOps, Infrastructure as Code (IaC)                                                     |
-| 87  | Introduction to K8sGPT and AI-Driven Kubernetes Engineering                          | Standard | DevOps, Kubernetes                                                                       |
-| 88  | HashiCorp Certified: Vault Operations Professional 2022                              | Standard | Certification, DevOps, HashiCorp, Container Orchestration, Containers                    |
-| 89  | AWS CodePipeline (CI/CD Pipeline)                                                    | Pro      | AWS, Cloud, DevOps                                                                       |
-| 90  | LangChain                                                                            | Standard | Programming                                                                              |
-| 91  | Ansible Advanced Course                                                              | Standard | Automation, DevOps, Infrastructure as Code (IaC)                                         |
-| 92  | Certified Kubernetes Security Specialist (CKS)                                       | Standard | Containers, DevOps, Kubernetes, Certification, Container Orchestration                   |
-| 93  | Pulumi Essentials                                                                    | Standard | DevOps, Infrastructure as Code (IaC)                                                     |
-| 94  | Certified Kubernetes Application Developer (CKAD)                                    | Standard | Containers, DevOps, Kubernetes, Certification, Container Orchestration                   |
-| 95  | Jenkins                                                                              | Standard | CI/CD, DevOps, Automation                                                                |
-| 96  | Advanced Bash Scripting                                                              | Standard | Linux                                                                                    |
-| 97  | PCAP - Python Certification Course                                                   | Standard | Certification, DevOps, Programming, Python                                               |
-| 98  | Advanced Golang                                                                      | Standard | Programming                                                                              |
-| 99  | Azure Kubernetes Service                                                             | Standard | Cloud, DevOps, Kubernetes                                                                |
-| 100 | AZ-305: Microsoft Azure Solutions Architect Expert                                   | Standard | Certification, Cloud, DevOps                                                             |
-| 101 | Terraform Challenges                                                                 | Free     | Containers, DevOps, Infrastructure as Code (IaC)                                         |
-| 102 | CKA Certification Course - Certified Kubernetes Administrator                        | Standard | Containers, Certification, Container Orchestration, DevOps, Kubernetes                   |
-| 103 | AWS Certified Developer - Associate                                                  | Pro      | AWS, Certification, Cloud                                                                |
-+-----+--------------------------------------------------------------------------------------+----------+------------------------------------------------------------------------------------------+
-Enter the courses you want to select (Multiple courses can be passes using this format 1,6-9,10-11): 1-3,7-9,10,13,55
+Run `kodekloud dl` without a course URL to browse your available courses. You
+can also pass the KodeKloud dashboard URL to open the same course-selection
+flow:
+
+```console
+kodekloud dl --browser -o .
+# or
+kodekloud dl --browser -o . "https://app.kodekloud.com/learn/dashboard/courses"
 ```
 
-![](static/demo-select-download.gif)
+The course list is sorted alphabetically by name. At the search prompt, press
+Enter to show all courses, or filter by words from a course name, category, or
+plan. Use `category:` or `plan:` for explicit filters, and combine terms to
+narrow results (all terms must match):
+
+```text
+kubernetes
+category:aws
+plan:pro
+category:kubernetes plan:standard
+```
+
+The table shows how many courses matched. Enter the displayed course numbers or
+ranges to select them, for example `1, 6-9, 10-11`. Numbers refer to the
+filtered list shown on screen. To download one course directly, pass its course
+URL instead of the dashboard URL.
 
 You can also use `kodekloud dl-quiz` to download all quiz in a markdown file.
 
@@ -420,10 +334,11 @@ requests.exceptions.HTTPError: 403 Client Error: Forbidden for url
 
 ---
 
-If you are getting a 401 error, your session token has expired.
-**Solutions** (preferred first):
-1. Use `kodekloud dl --browser` (automatically refreshes the token)
-2. Re-export your cookies and add the `session-cookie` manually (see 🔐 Authentication section)
+If a lesson request returns 401, browser mode refreshes authorization and retries
+that request once. If it still fails, sign in again in the open Chrome window and
+rerun the command. Also verify that the account is enrolled in the course.
+Cookie-file authentication cannot refresh authorization during a download, so
+use `--browser` if a long course run expires.
 
 ```console
 requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url
