@@ -1,7 +1,7 @@
 import logging
 from collections import defaultdict
 from pathlib import Path
-from typing import Optional, Union
+from typing import Callable, Optional, Union
 
 import markdownify
 import requests
@@ -109,6 +109,7 @@ def download_course(
     max_duplicate_count: int,
     session_token: str,
     cookie: Optional[str] = None,
+    refresh_authorization: Optional[Callable[[], Optional[str]]] = None,
 ) -> None:
     """
     Download a course from KodeKloud.
@@ -148,15 +149,28 @@ def download_course(
                 url = f"https://learn-api.kodekloud.com/api/lessons/{lesson.id}"
 
                 response = session.get(url, headers=headers, params=params)
+                refresh_attempted = False
+                if response.status_code == 401 and refresh_authorization is not None:
+                    refresh_attempted = True
+                    logger.info("Session expired; refreshing KodeKloud authorization")
+                    refreshed_authorization = refresh_authorization()
+                    if refreshed_authorization:
+                        headers["authorization"] = refreshed_authorization
+                        response = session.get(url, headers=headers, params=params)
                 try:
                     response.raise_for_status()
                 except requests.HTTPError as error:
                     if response.status_code == 401:
+                        refresh_message = (
+                            " even after attempting a refresh"
+                            if refresh_attempted
+                            else ""
+                        )
                         raise SystemExit(
-                            "KodeKloud rejected the session token (401). "
-                            "The Chrome window should remain open. Sign in again "
-                            "there, then rerun the command so it can use the "
-                            "updated session. "
+                            "KodeKloud rejected the session authorization (401)"
+                            f"{refresh_message}. "
+                            "Sign in again "
+                            "in the open Chrome window and retry. "
                             "Also verify that this account is enrolled in the course."
                         ) from error
                     raise

@@ -1,6 +1,6 @@
 import logging
 from pathlib import Path
-from typing import Optional, Union
+from typing import Callable, Optional, Union
 from urllib.parse import urlparse
 
 import click
@@ -71,10 +71,12 @@ def dl(
     max_duplicate_count: int,
 ):
     session_token: Optional[str] = None
+    refresh_authorization: Optional[Callable[[], Optional[str]]] = None
 
     if browser:
         from kodekloud_downloader.browser import get_session_token_from_browser
 
+        refresh_authorization = get_session_token_from_browser
         session_token = get_session_token_from_browser(auto_launch=True)
         if not session_token:
             logging.error(
@@ -118,6 +120,7 @@ def dl(
                 output_dir=output_dir,
                 max_duplicate_count=max_duplicate_count,
                 session_token=session_token,
+                refresh_authorization=refresh_authorization,
             )
     elif validators.url(course_url):
         course_detail = parse_course_from_url(course_url)
@@ -127,6 +130,7 @@ def dl(
             output_dir=output_dir,
             max_duplicate_count=max_duplicate_count,
             session_token=session_token,
+            refresh_authorization=refresh_authorization,
         )
     else:
         logging.error("Please enter a valid URL")

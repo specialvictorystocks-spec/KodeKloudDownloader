@@ -4,9 +4,12 @@ import string
 from pathlib import Path
 from typing import List, Optional
 
-import prettytable
 import requests
 import yt_dlp
+from rich import box
+from rich.console import Console
+from rich.table import Table
+from rich.text import Text
 
 from kodekloud_downloader.models.courses import Course
 
@@ -52,32 +55,41 @@ def select_courses(courses: List[Course]) -> List[Course]:
     :param courses: A list of Course objects to choose from
     :return: The selected list of Course object
     """
-    table = prettytable.PrettyTable()
-    table.field_names = ["No.", "Name", "Type", "Categories"]
+    table = Table(
+        title="Available KodeKloud courses",
+        caption="Select by number or ranges (e.g. 1, 6-9, 10-11)",
+        box=box.ROUNDED,
+        border_style="bright_blue",
+        header_style="bold bright_white",
+        title_style="bold bright_cyan",
+        caption_style="dim",
+        row_styles=["", "dim"],
+        expand=True,
+        pad_edge=False,
+    )
+    table.add_column("No.", justify="right", no_wrap=True, style="dim")
+    table.add_column("Course", ratio=3, overflow="fold")
+    table.add_column("Plan", no_wrap=True)
+    table.add_column("Categories", ratio=2, overflow="fold", style="dim")
 
     for i, course in enumerate(courses):
+        plan_style = {
+            "Free": "green",
+            "Standard": "cyan",
+            "Pro": "magenta",
+        }.get(course.plan, "white")
         table.add_row(
-            [
-                i + 1,
-                course.title,
-                course.plan,
-                ", ".join([category.name for category in course.categories]),
-            ]
+            str(i + 1),
+            course.title,
+            Text(course.plan, style=plan_style),
+            ", ".join(category.name for category in course.categories),
         )
 
-    table.align["No."] = "l"
-    table.align["Name"] = "l"
-    table.align["Type"] = "l"
-    table.align["Categories"] = "l"
-
-    print(table)
+    Console().print(table)
 
     user_selected_courses = []
     selected_courses = parse_input(
-        input(
-            "Enter the courses you want to select "
-            "(Multiple courses can be passes using this format 1,6-9,10-11): "
-        )
+        input("Select course numbers or ranges (e.g. 1, 6-9, 10-11): ")
     )
     for selected_course in selected_courses:
         user_selected_courses.append(courses[int(selected_course) - 1])
